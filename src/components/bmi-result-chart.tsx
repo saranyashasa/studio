@@ -13,7 +13,8 @@ type BmiResultChartProps = {
 export function BmiResultChart({ bmi, minRange, maxRange, step }: BmiResultChartProps) {
   if (bmi <= 0) return null;
 
-  const ticks = Array.from({ length: Math.floor((maxRange - minRange) / step) + 1 }, (_, i) => Math.round(minRange + i * step));
+  const rawTicks = Array.from({ length: Math.floor((maxRange - minRange) / step) + 1 }, (_, i) => Math.round(minRange + i * step));
+  const ticks = [...new Set(rawTicks)];
 
   return (
     <div className="h-40 w-full">
