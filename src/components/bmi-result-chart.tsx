@@ -13,8 +13,17 @@ type BmiResultChartProps = {
 export function BmiResultChart({ bmi, minRange, maxRange, step }: BmiResultChartProps) {
   if (bmi <= 0) return null;
 
-  const rawTicks = Array.from({ length: Math.floor((maxRange - minRange) / step) + 1 }, (_, i) => Math.round(minRange + i * step));
-  const ticks = [...new Set(rawTicks)];
+  // Ensure step is at least 1 to avoid infinite loops or overly dense ticks
+  const safeStep = Math.max(1, Math.floor(step));
+  const ticks = Array.from(
+      { length: Math.floor((maxRange - minRange) / safeStep) + 1 },
+      (_, i) => Math.round(minRange + i * safeStep)
+  );
+  const uniqueTicks = [...new Set(ticks)];
+  if (!uniqueTicks.includes(Math.round(maxRange))) {
+    uniqueTicks.push(Math.round(maxRange));
+    uniqueTicks.sort((a,b) => a - b);
+  }
 
   return (
     <div className="h-40 w-full">
@@ -29,7 +38,7 @@ export function BmiResultChart({ bmi, minRange, maxRange, step }: BmiResultChart
             type="number"
             dataKey="bmi"
             domain={[minRange, maxRange]}
-            ticks={ticks}
+            ticks={uniqueTicks}
             tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
             axisLine={{ stroke: 'hsl(var(--border))' }}
             tickLine={{ stroke: 'hsl(var(--border))' }}
